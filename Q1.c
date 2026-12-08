@@ -8,7 +8,6 @@ int main(void)
     const char exit_msg[] = "Pour quitter, tapez 'exit'.\n";
     const char prompt[] = "CuSH % ";
     char input[256];
-    const char exit_ack[]="Vous avez tapé exit, au revoir!\n";
     ssize_t n;
 
     write(STDOUT_FILENO, welcome, sizeof(welcome) - 1);
@@ -25,10 +24,8 @@ int main(void)
         input[n] = '\0';
         input[strcspn(input, "\n")] = '\0';
 
-        if (strcmp(input, "exit") == 0){
-            write(STDOUT_FILENO, exit_ack, sizeof(exit_ack)-1);
+        if (strcmp(input, "exit") == 0)
             break;
-           }
 
         
     }
