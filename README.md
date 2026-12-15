@@ -116,7 +116,7 @@ Les fichiers peuvent être compilés individuellement avec GCC.
 Exemple pour la quatrième question :
 
 ```bash
-gcc -Wall -Wextra -Werror -std=c11 Q4.c -o CuSH_Q4
+gcc Q4.c -o Q4
 ```
 
 Puis lancer le programme :
