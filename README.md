@@ -1,36 +1,22 @@
-# CuSH — ENSEA in the Shell
+# CuSH — Custom Shell
 
-**TP de programmation système (Custom Shell) — ENSEA**    
-**Binôme :** Mohamed Al Amine MEGDER / Abdelmoughit HAJJI LAAMOURI  
+**TP de programmation système — ENSEA**  
+**Binôme :** Mohamed Al Amine MEGDER et Abdelmoughit HAJJI LAAMOURI  
+**Dépôt GitHub :** <https://github.com/aminemegderENSEA/CuSH>
 
----
+## 1. Présentation
 
-## 1. Présentation du projet
+CuSH (*Custom Shell*) est un interpréteur de commandes simplifié développé en langage C dans le cadre du TP de programmation système de l'ENSEA.
 
-Ce projet consiste à développer un interpréteur de commandes simplifié (*shell*) en langage C, dans le cadre du TP de programmation système « ENSEA in the Shell ».
+Le programme lit les commandes saisies par l'utilisateur, crée un processus fils pour les exécuter et affiche des informations sur leur terminaison. Il prend également en charge les arguments et les redirections simples de l'entrée et de la sortie standard.
 
-L'objectif est de réaliser progressivement un micro-shell capable de lire et d'exécuter des commandes, de gérer sa propre fermeture et d'afficher des informations relatives à l'exécution des programmes.
+## 2. Fonctionnalités réalisées
 
-Le développement est organisé en plusieurs étapes, chacune correspondant à une fonctionnalité demandée dans le sujet du TP.
+Les fonctionnalités des questions 1 à 7 sont intégrées dans la version principale du programme.
 
-## 2. Environnement de développement
+### Q1 — Message d'accueil et invite de commande
 
-- **Langage :** C
-- **Système d'exploitation :** Linux
-- **Compilateur :** GCC
-- **Gestion de versions :** Git
-- **Hébergement du projet :** GitHub
-- **Dépôt :** https://github.com/aminemegderENSEA/CuSH
-
-## 3. Fonctionnalités réalisées
-
-### Question 1 — Message d'accueil et prompt
-
-La première étape consiste à afficher un message d'accueil lorsque le shell est lancé, suivi d'un prompt permettant à l'utilisateur de savoir qu'il peut saisir une commande.
-
-Les fonctions `write()` et `read()` sont utilisées pour communiquer avec le terminal.
-
-Le shell affiche notamment :
+Au démarrage, CuSH affiche un message d'accueil, une indication pour quitter le shell et une invite de commande :
 
 ```text
 Welcome to Custom Shell!
@@ -38,131 +24,147 @@ Pour quitter, tapez 'exit'.
 CuSH %
 ```
 
-Cette première étape met en place l'interface d'interaction avec l'utilisateur.
+Les appels `write()` et `read()` sont utilisés pour les échanges avec le terminal.
 
-### Question 2 — Lecture et exécution des commandes
+### Q2 — Exécution des commandes
 
-La deuxième étape ajoute la possibilité de saisir et d'exécuter des commandes simples, sans arguments complexes.
+CuSH lance les commandes externes à l'aide des mécanismes de création et d'exécution de processus :
 
-Le fonctionnement repose sur les mécanismes suivants :
+- `fork()` crée un processus fils ;
+- `execvp()` remplace le processus fils par la commande demandée ;
+- `waitpid()` permet au processus parent d'attendre la fin du fils et de récupérer son statut.
 
-- `read()` permet de récupérer la commande saisie par l'utilisateur.
-- `fork()` crée un processus fils chargé de l'exécution.
-- `execvp()` remplace le processus fils par le programme demandé.
-- `wait()` permet au processus parent d'attendre la fin du processus fils.
+Le processus parent reste actif et affiche une nouvelle invite après l'exécution.
 
-La commande est également découpée en arguments à l'aide de `strtok()`, afin de préparer sa transmission à `execvp()`.
+### Q3 — Fermeture du shell
 
-Le processus parent conserve ainsi le contrôle du shell et peut afficher de nouveau le prompt après l'exécution.
+Deux méthodes permettent de quitter CuSH :
 
-### Question 3 — Gestion de la sortie du shell
+- la commande intégrée `exit` ;
+- la fin de l'entrée standard (EOF), notamment avec `Ctrl+D` dans un terminal.
 
-La troisième étape permet de quitter proprement le shell de deux manières :
+Le shell affiche alors un message d'au revoir avant de se terminer.
 
-**1. Avec la commande `exit`**
+### Q4 — Statut de terminaison de la commande
 
-Lorsque l'utilisateur saisit `exit`, le shell affiche un message d'au revoir puis termine son exécution.
+Après l'exécution d'une commande, le statut du processus fils est analysé à l'aide des macros de `<sys/wait.h>` :
 
-**2. Avec `Ctrl+D`**
+- `WIFEXITED()` et `WEXITSTATUS()` pour une terminaison normale et son code de retour ;
+- `WIFSIGNALED()` et `WTERMSIG()` pour une terminaison provoquée par un signal et le numéro de ce signal.
 
-Le caractère EOF (*End Of File*) est détecté lorsque `read()` renvoie `0`.
-
-Le shell affiche alors un message d'au revoir et se termine.
-
-Cette fonctionnalité permet de gérer correctement les deux principales méthodes de fermeture demandées dans le sujet.
-
-### Question 4 — Affichage du code de retour ou du signal
-
-La quatrième étape consiste à afficher dans le prompt les informations concernant la terminaison de la commande précédente.
-
-Le processus parent récupère le statut du processus fils grâce à `wait()` ou `waitpid()`.
-
-Les macros de `<sys/wait.h>` permettent ensuite d'interpréter ce statut :
-
-- `WIFEXITED(status)` vérifie si le processus s'est terminé normalement.
-- `WEXITSTATUS(status)` récupère son code de retour.
-- `WIFSIGNALED(status)` vérifie si le processus s'est terminé à cause d'un signal.
-- `WTERMSIG(status)` récupère le numéro du signal responsable de sa terminaison.
-
-Le prompt est alors adapté au résultat de la commande précédente.
-
-Exemples :
+Le prompt affiche le résultat de la commande précédente, par exemple :
 
 ```text
-CuSH % true
-CuSH [exit:0] %
-
-CuSH % false
-CuSH [exit:1] %
-
-CuSH % unknowncommand
-CuSH [exit:127] %
+CuSH [exit:0|...ms] %
+CuSH [exit:1|...ms] %
+CuSH [sign:...|...ms] %
 ```
 
-En cas de terminaison par signal, le prompt prend la forme :
+### Q5 — Mesure du temps d'exécution
+
+Le temps écoulé est mesuré avec `clock_gettime()` et l'horloge `CLOCK_MONOTONIC`.
+
+La mesure commence avant la création du processus fils et se termine lorsque `waitpid()` indique que celui-ci a terminé. La durée est convertie en millisecondes et affichée dans le prompt avec le statut de la commande.
+
+### Q6 — Gestion des arguments
+
+La ligne de commande est découpée en mots à l'aide de `strtok()`. Les éléments sont ensuite placés dans le tableau `argv[]`, terminé par un pointeur `NULL`, puis transmis à `execvp()`.
+
+La version actuelle prévoit un maximum de 63 arguments pour une commande.
+
+**Remarque sur les versions intermédiaires :** dans le dossier `questions/` de l'archive, les fichiers `Q5.c` et `Q6.c` sont identiques. La gestion des arguments est néanmoins présente dans la version consolidée du shell.
+
+### Q7 — Redirections de l'entrée et de la sortie standard
+
+CuSH reconnaît les opérateurs de redirection suivants :
+
+- `<` redirige l'entrée standard depuis un fichier ;
+- `>` redirige la sortie standard vers un fichier. Le fichier est créé s'il n'existe pas et son contenu est remplacé s'il existe déjà.
+
+Les redirections sont préparées dans le processus fils avec `open()`, `dup2()` et `close()`, avant l'appel à `execvp()`.
+
+Exemples d'utilisation :
 
 ```text
-CuSH [sign:N] %
+CuSH % cat < input.txt
+CuSH % echo Bonjour > output.txt
+CuSH % cat < input.txt > copie.txt
 ```
 
-où `N` représente le numéro du signal.
+Les opérateurs `<` et `>` doivent être séparés des autres éléments par des espaces ou des tabulations, car la ligne est découpée à partir de ces séparateurs.
 
-Cette fonctionnalité permet à l'utilisateur de connaître immédiatement le résultat de la dernière commande exécutée.
+## 3. Organisation du projet
+
+```text
+CuSH/
+├── code/
+│   ├── inc/
+│   │   └── fct.h
+│   └── src/
+│       ├── fct.c
+│       └── main.c
+├── questions/
+│   ├── Q1.c
+│   ├── Q2.c
+│   ├── Q3.c
+│   ├── Q4.c
+│   ├── Q5.c
+│   ├── Q6.c
+│   └── Q7.c
+├── .gitignore
+└── README.md
+```
+
+- `code/src/main.c` contient la boucle principale du shell et la gestion des commandes.
+- `code/src/fct.c` regroupe les fonctions utilitaires : affichage, lecture d'une ligne et mesure du temps.
+- `code/inc/fct.h` contient les constantes, les codes de retour et les prototypes partagés.
+- `questions/` conserve les fichiers sources correspondant aux étapes successives du TP. Des exécutables associés à ces étapes sont également présents dans le dépôt.
 
 ## 4. Compilation et exécution
 
-Les fichiers peuvent être compilés individuellement avec GCC.
-
-Exemple pour la quatrième question :
+Depuis la racine du dépôt, compiler la version consolidée avec GCC :
 
 ```bash
-gcc Q4.c -o Q4
+gcc -Wall -Wextra -Werror -std=c11 -D_POSIX_C_SOURCE=200809L \
+    -Icode/inc code/src/main.c code/src/fct.c -o CuSH
 ```
 
-Puis lancer le programme :
+Puis lancer le shell :
 
 ```bash
-./Q4
+./CuSH
 ```
 
-Les options de compilation permettent notamment d'activer les avertissements et de traiter ceux-ci comme des erreurs.
+L'option `-D_POSIX_C_SOURCE=200809L` permet notamment de rendre disponible la déclaration de `clock_gettime()` lors d'une compilation en mode C11 sur les systèmes Linux compatibles.
 
-## 5. Tests effectués
+## 5. Vérifications réalisées
 
-Les tests suivants ont été utilisés pour vérifier les fonctionnalités développées :
+Les vérifications suivantes ont été effectuées sur la version consolidée :
 
-| Test | Résultat attendu |
+| Vérification | Comportement observé |
 |---|---|
-| Lancement du shell | Affichage du message d'accueil et du prompt |
-| Exécution de `true` | Code de retour `0` |
-| Exécution de `false` | Code de retour `1` |
-| Commande inexistante | Code de retour `127` |
-| Saisie de `exit` | Fermeture du shell |
-| Saisie de `Ctrl+D` | Fermeture du shell |
-| Terminaison par signal | Affichage du numéro du signal |
+| Compilation avec `-Wall -Wextra -Werror` | Compilation sans avertissement ni erreur avec la commande ci-dessus |
+| Commande avec arguments (`echo hello world`) | Les arguments sont transmis à la commande |
+| Commandes `true` et `false` | Les codes de retour `0` et `1` apparaissent dans le prompt |
+| Commande inexistante | Le shell affiche une erreur et récupère le code `127` |
+| Redirection `>` | La sortie de la commande est écrite dans le fichier indiqué |
+| Redirection `<` | La commande lit le contenu du fichier indiqué |
+| Fin de l'entrée standard | Le shell affiche le message d'au revoir et se termine |
+| Ligne trop longue | Le shell signale que la ligne dépasse la taille maximale prévue |
 
-Les tests d'exécution des commandes et de gestion de leur statut ont été effectués durant le développement.
+Le code prévoit également l'affichage du numéro d'un signal lorsqu'une commande se termine de cette manière.
 
-## 6. Organisation du développement avec Git
+## 6. Limites de la version actuelle
 
-Le projet est hébergé sur GitHub et géré avec Git.
+La réalisation s'arrête à la question 7 du TP. Les fonctionnalités suivantes n'ont pas été implémentées :
 
-Les modifications sont enregistrées progressivement afin de conserver un historique du développement et de pouvoir retrouver les différentes étapes de réalisation.
+- **Q8 :** communication entre commandes à l'aide de pipes (`|`) ;
+- **Q9 :** exécution des commandes en arrière-plan (`&`) et gestion associée des processus.
 
-Le dépôt est accessible à l'adresse suivante :
+Le découpage des commandes est volontairement simple : les arguments sont séparés par des espaces ou des tabulations. Les guillemets et les arguments contenant des espaces ne sont pas interprétés comme dans un shell complet. Les redirections doivent donc être écrites sous la forme illustrée dans la section Q7.
 
-https://github.com/aminemegderENSEA/CuSH
+## 7. Conclusion
 
-## 7. Conclusion et perspectives
+Ce projet a permis de mettre en pratique plusieurs mécanismes fondamentaux de la programmation système sous Linux : gestion des processus avec `fork()` et `execvp()`, synchronisation avec `waitpid()`, manipulation des descripteurs de fichiers avec `open()` et `dup2()`, ainsi que mesure du temps avec `clock_gettime()`.
 
-Les quatre premières questions ont permis de mettre en place les fonctionnalités fondamentales du micro-shell CuSH.
-
-Le projet utilise notamment les appels système et mécanismes de gestion des processus suivants :
-
-- `read()` et `write()` pour les entrées et sorties ;
-- `fork()` et `execvp()` pour la création et l'exécution des processus ;
-- `wait()` et `waitpid()` pour la synchronisation avec les processus fils ;
-- les macros de `<sys/wait.h>` pour interpréter leur statut de terminaison.
-
-Les prochaines étapes du TP consisteront à ajouter la mesure du temps d'exécution, la gestion des commandes avec arguments, les redirections, les pipes et l'exécution des processus en arrière-plan.
-
+La version actuelle de CuSH regroupe les fonctionnalités développées jusqu'à la question 7. Les pipes et l'exécution en arrière-plan constituent les prolongements qui resteraient à réaliser pour couvrir l'intégralité du TP.
