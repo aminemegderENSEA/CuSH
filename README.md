@@ -116,13 +116,13 @@ Les fichiers peuvent être compilés individuellement avec GCC.
 Exemple pour la quatrième question :
 
 ```bash
-gcc -Wall -Wextra -Werror -std=c11 Q4.c -o CuSH_Q4
+gcc Q4.c -o Q4
 ```
 
 Puis lancer le programme :
 
 ```bash
-./CuSH_Q4
+./Q4
 ```
 
 Les options de compilation permettent notamment d'activer les avertissements et de traiter ceux-ci comme des erreurs.
