@@ -1,7 +1,7 @@
 # CuSH — Custom Shell
 
 **TP de programmation système — ENSEA**  
-**Binôme :** Mohamed Al Amine MEGDER et Abdelmoughit HAJJI LAAMOURI  
+**Binôme :** Mohamed Al Amine MEGDER / Abdelmoughit HAJJI LAAMOURI  
 **Dépôt GitHub :** <https://github.com/aminemegderENSEA/CuSH>
 
 ## 1. Présentation
