@@ -154,17 +154,6 @@ Les vérifications suivantes ont été effectuées sur la version consolidée :
 
 Le code prévoit également l'affichage du numéro d'un signal lorsqu'une commande se termine de cette manière.
 
-## 6. Limites de la version actuelle
-
-La réalisation s'arrête à la question 7 du TP. Les fonctionnalités suivantes n'ont pas été implémentées :
-
-- **Q8 :** communication entre commandes à l'aide de pipes (`|`) ;
-- **Q9 :** exécution des commandes en arrière-plan (`&`) et gestion associée des processus.
-
-Le découpage des commandes est volontairement simple : les arguments sont séparés par des espaces ou des tabulations. Les guillemets et les arguments contenant des espaces ne sont pas interprétés comme dans un shell complet. Les redirections doivent donc être écrites sous la forme illustrée dans la section Q7.
-
-## 7. Conclusion
+## 6. Conclusion
 
 Ce projet a permis de mettre en pratique plusieurs mécanismes fondamentaux de la programmation système sous Linux : gestion des processus avec `fork()` et `execvp()`, synchronisation avec `waitpid()`, manipulation des descripteurs de fichiers avec `open()` et `dup2()`, ainsi que mesure du temps avec `clock_gettime()`.
-
-La version actuelle de CuSH regroupe les fonctionnalités développées jusqu'à la question 7. Les pipes et l'exécution en arrière-plan constituent les prolongements qui resteraient à réaliser pour couvrir l'intégralité du TP.
